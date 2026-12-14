@@ -13,6 +13,7 @@ import { StatCard } from "@/components/ui/StatCard";
 import { getExpenseMeta, getIncomeMeta } from "@/lib/constants";
 import { currentMonth, formatMonth, formatRupiah, monthLongName, monthShortName } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
+import { ExportButtons } from "./ExportButtons";
 import { reportApi } from "./report.api";
 
 type Mode = "monthly" | "yearly";
@@ -48,6 +49,18 @@ export function ReportPage() {
         )}
       </div>
 
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted">
+          {mode === "monthly" ? `Unduh laporan ${formatMonth(month)}` : `Unduh laporan tahun ${year}`}
+        </p>
+        <ExportButtons
+          key={`${mode}-${month}-${year}`}
+          onExport={(format) =>
+            mode === "monthly" ? reportApi.exportMonthly(month, format) : reportApi.exportYearly(year, format)
+          }
+        />
+      </div>
+
       {mode === "monthly" ? <MonthlyReportView month={month} /> : <YearlyReportView year={year} />}
     </div>
   );
@@ -80,16 +93,23 @@ function MonthlyReportView({ month }: { month: string }) {
         </div>
       </Card>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Pemasukan" value={formatRupiah(summary.income)} emoji="💰" tone="mint" valueClassName="text-mint-ink" />
-        <StatCard label="Pengeluaran" value={formatRupiah(summary.expense)} emoji="🛍️" tone="pink" valueClassName="text-pink-ink" />
+        <StatCard
+          label="Pengeluaran"
+          value={formatRupiah(summary.expense - summary.saving)}
+          emoji="🛍️"
+          tone="pink"
+          valueClassName="text-pink-ink"
+          hint="Di luar tabungan"
+        />
+        <StatCard label="Tabungan" value={formatRupiah(summary.saving)} emoji="🐖" tone="mint" valueClassName="text-mint-ink" />
         <StatCard
           label="Selisih bulan ini"
           value={`${net >= 0 ? "+" : "-"}${formatRupiah(Math.abs(net))}`}
           emoji={net >= 0 ? "🌱" : "🌧️"}
           tone={net >= 0 ? "lavender" : "red"}
-          hint="Pemasukan - pengeluaran"
-          className="col-span-2 lg:col-span-1"
+          hint="Pemasukan - pengeluaran - tabungan"
         />
       </div>
 
@@ -101,7 +121,7 @@ function MonthlyReportView({ month }: { month: string }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardTitle title="Pengeluaran per kategori" />
+          <CardTitle title="Pengeluaran per kategori" action={<span className="text-xs text-muted">tanpa tabungan</span>} />
           <CategoryBreakdown data={data.expenseByCategory} getMeta={getExpenseMeta} emptyText="Belum ada pengeluaran bulan ini" />
         </Card>
         <Card>
@@ -156,7 +176,7 @@ function YearlyReportView({ year }: { year: number }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardTitle title="Pengeluaran per kategori" />
+          <CardTitle title="Pengeluaran per kategori" action={<span className="text-xs text-muted">tanpa tabungan</span>} />
           <CategoryBreakdown data={data.expenseByCategory} getMeta={getExpenseMeta} emptyText="Belum ada pengeluaran tahun ini" />
         </Card>
         <Card>
@@ -171,7 +191,7 @@ function YearlyReportView({ year }: { year: number }) {
           <p className="mt-1 text-xs text-muted">Saldo akhir tiap bulan menjadi saldo awal bulan berikutnya.</p>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm">
+          <table className="w-full min-w-160 text-sm">
             <thead>
               <tr className="border-y border-border bg-surface-2 text-left text-xs text-muted">
                 <th className="px-5 py-2.5 font-semibold">Bulan</th>

@@ -10,7 +10,7 @@ import { Input, Select } from "@/components/ui/Input";
 import { MonthSwitcher } from "@/components/ui/MonthSwitcher";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Segmented } from "@/components/ui/Segmented";
-import { EXPENSE_CATEGORIES, getDebtMeta, getExpenseMeta, getIncomeMeta, INCOME_SOURCES } from "@/lib/constants";
+import { EXPENSE_FILTER_OPTIONS, getDebtMeta, getExpenseMeta, getIncomeMeta, INCOME_SOURCES } from "@/lib/constants";
 import { currentMonth, formatRupiah } from "@/lib/format";
 import { useApi, useDebounced } from "@/lib/hooks";
 import type { Transaction } from "@/types";
@@ -65,7 +65,7 @@ export function TransactionPage() {
   const resetPage = () => setPage(1);
 
   const categoryOptions =
-    type === "income" ? INCOME_SOURCES : type === "expense" ? EXPENSE_CATEGORIES : null;
+    type === "income" ? INCOME_SOURCES : type === "expense" ? EXPENSE_FILTER_OPTIONS : null;
 
   const items = data?.items ?? [];
   const filtered = type !== "all" || category !== "" || q !== "";
