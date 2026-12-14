@@ -7,6 +7,7 @@ import {
   getFlowsByMonth,
   getIncomeBySource,
   getOpeningBalance,
+  getSavingTotal,
   netOf,
 } from "../dashboard/balance.service";
 
@@ -41,11 +42,12 @@ export async function getMonthlyReport(userId: number, month: string) {
 export async function getYearlyReport(userId: number, year: number) {
   const { start, end } = yearRange(year);
 
-  const [openingOfYear, byMonth, expenseByCategory, incomeBySource] = await Promise.all([
+  const [openingOfYear, byMonth, expenseByCategory, incomeBySource, saving] = await Promise.all([
     getOpeningBalance(userId, start),
     getFlowsByMonth(userId, start, end),
     getExpenseByCategory(userId, start, end),
     getIncomeBySource(userId, start, end),
+    getSavingTotal(userId, start, end),
   ]);
 
   // Saldo akhir tiap bulan menjadi saldo awal bulan berikutnya
@@ -67,7 +69,7 @@ export async function getYearlyReport(userId: number, year: number) {
 
   return {
     year,
-    summary: { openingBalance: openingOfYear, ...totals, closingBalance: runningBalance },
+    summary: { openingBalance: openingOfYear, ...totals, saving, closingBalance: runningBalance },
     months,
     expenseByCategory,
     incomeBySource,
