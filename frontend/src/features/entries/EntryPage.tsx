@@ -131,6 +131,7 @@ export function EntryPage<T extends EntryItem>(props: EntryPageProps<T>) {
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <MonthSwitcher value={month} onChange={setMonth} />
+        {options.length > 1 && (
         <Select
           value={kind}
           onChange={(event) => setKind(event.target.value)}
@@ -144,6 +145,7 @@ export function EntryPage<T extends EntryItem>(props: EntryPageProps<T>) {
             </option>
           ))}
         </Select>
+        )}
       </div>
 
       <Card className="mb-4 flex items-center justify-between">

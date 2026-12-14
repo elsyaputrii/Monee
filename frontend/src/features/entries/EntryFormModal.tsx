@@ -86,6 +86,7 @@ export function EntryFormModal({ open, onClose, title, kindLabel, options, initi
           </p>
         )}
 
+        {options.length > 1 && (
         <fieldset>
           <legend className="mb-1.5 text-sm font-medium">{kindLabel}</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -111,6 +112,7 @@ export function EntryFormModal({ open, onClose, title, kindLabel, options, initi
             })}
           </div>
         </fieldset>
+        )}
 
         <Field label="Nominal" error={errors.amount}>
           <MoneyInput value={amount} onChange={setAmount} invalid={!!errors.amount} autoFocus />
