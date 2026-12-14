@@ -17,7 +17,7 @@ export function IncomePage() {
       totalLabel="Total pemasukan bulan ini"
       kindLabel="Sumber pemasukan"
       filterAllLabel="Semua sumber"
-      emptyEmoji="🐷"
+      emptyEmoji="🐰"
       emptyTitle="Belum ada pemasukan"
       emptyDescription="Catat uang jajan, gaji magang, atau beasiswa supaya saldo kamu terhitung."
       options={INCOME_SOURCES}

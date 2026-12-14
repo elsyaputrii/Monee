@@ -1,9 +1,9 @@
 import { z } from "zod";
-import { EXPENSE_CATEGORIES } from "../../utils/constants";
+import { SPENDING_CATEGORIES } from "../../utils/constants";
 import { amountSchema, monthSchema } from "../../utils/schemas";
 
 export const budgetSchema = z.object({
-  category: z.enum(EXPENSE_CATEGORIES, { error: "Kategori tidak valid" }),
+  category: z.enum(SPENDING_CATEGORIES, { error: "Kategori tidak valid" }),
   month: monthSchema,
   amount: amountSchema,
 });

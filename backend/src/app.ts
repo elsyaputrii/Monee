@@ -32,7 +32,7 @@ export function createApp() {
   app.use(cookieParser());
 
   app.get("/api/health", (_req, res) => {
-    res.json({ success: true, message: "Monee API berjalan 🐷" });
+    res.json({ success: true, message: "Monee API berjalan 🐰" });
   });
 
   // Rute publik (login & register)

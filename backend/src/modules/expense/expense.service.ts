@@ -1,6 +1,7 @@
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { pool } from "../../config/database";
 import { monthRange, round2 } from "../../utils/date";
+import { SAVING_CATEGORY } from "../../utils/constants";
 import { notFound } from "../../utils/errors";
 import type { ExpenseInput, ExpenseListQuery } from "./expense.validation";
 
@@ -34,6 +35,13 @@ export async function listExpenses(userId: number, query: ExpenseListQuery) {
   if (query.category) {
     where.push("category = ?");
     params.push(query.category);
+  }
+  if (query.group === "saving") {
+    where.push("category = ?");
+    params.push(SAVING_CATEGORY);
+  } else if (query.group === "spending") {
+    where.push("category <> ?");
+    params.push(SAVING_CATEGORY);
   }
 
   const [rows] = await pool.query<ExpenseRow[]>(

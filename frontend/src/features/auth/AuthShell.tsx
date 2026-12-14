@@ -3,9 +3,21 @@ import { PiggyBank, Sparkles, TrendingUp, Wallet } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 const HIGHLIGHTS = [
-  { icon: Wallet, text: "Saldo otomatis terhitung tiap bulan", tone: "bg-mint-soft text-mint-ink" },
-  { icon: PiggyBank, text: "Anggaran per kategori yang rapi", tone: "bg-pink-soft text-pink-ink" },
-  { icon: TrendingUp, text: "Laporan bulanan & tahunan bergrafik", tone: "bg-lavender-soft text-lavender-ink" },
+  {
+    icon: Wallet,
+    text: "Saldo otomatis terhitung tiap bulan",
+    tone: "bg-mint-soft text-mint-ink",
+  },
+  {
+    icon: PiggyBank,
+    text: "Anggaran per kategori yang rapi",
+    tone: "bg-pink-soft text-pink-ink",
+  },
+  {
+    icon: TrendingUp,
+    text: "Laporan bulanan & tahunan bergrafik",
+    tone: "bg-lavender-soft text-lavender-ink",
+  },
 ];
 
 export function AuthShell({
@@ -24,7 +36,9 @@ export function AuthShell({
       {/* Panel kiri: hanya tampil di laptop */}
       <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-border bg-surface-2 p-12 lg:flex">
         <div className="flex items-center gap-2.5 text-xl font-extrabold">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-pink-soft text-xl">🐷</span>
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-pink-soft text-xl">
+            🐰
+          </span>
           Monee
         </div>
 
@@ -35,12 +49,18 @@ export function AuthShell({
             tanpa ribet. <Sparkles className="inline h-8 w-8 text-lemon-ink" />
           </h2>
           <p className="mt-4 text-muted">
-            Catat pemasukan, pengeluaran, dan utang piutang di satu tempat. Cocok untuk mahasiswa dan anak magang.
+            Catat pemasukan, pengeluaran, dan utang piutang di satu tempat.
+            Cocok untuk mahasiswa dan anak magang.
           </p>
           <ul className="mt-8 space-y-3">
             {HIGHLIGHTS.map(({ icon: Icon, text, tone }) => (
-              <li key={text} className="flex items-center gap-3 text-sm font-medium">
-                <span className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}>
+              <li
+                key={text}
+                className="flex items-center gap-3 text-sm font-medium"
+              >
+                <span
+                  className={`flex h-9 w-9 items-center justify-center rounded-xl ${tone}`}
+                >
                   <Icon className="h-4.5 w-4.5" />
                 </span>
                 {text}
@@ -51,15 +71,23 @@ export function AuthShell({
 
         <p className="text-xs text-muted">© {new Date().getFullYear()} Monee</p>
 
-        <div aria-hidden className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-lavender-soft" />
-        <div aria-hidden className="absolute -right-10 top-24 h-32 w-32 rounded-full bg-peach-soft" />
+        <div
+          aria-hidden
+          className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-lavender-soft"
+        />
+        <div
+          aria-hidden
+          className="absolute -right-10 top-24 h-32 w-32 rounded-full bg-peach-soft"
+        />
       </aside>
 
       {/* Panel kanan: form */}
       <main className="flex flex-col">
         <div className="flex items-center justify-between p-4 sm:p-6">
           <div className="flex items-center gap-2 text-lg font-extrabold lg:invisible">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pink-soft">🐷</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-pink-soft">
+              🐰
+            </span>
             Monee
           </div>
           <ThemeToggle />

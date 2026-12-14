@@ -13,8 +13,13 @@ import { NAV_ITEMS, PRIMARY_MOBILE_HREFS } from "./nav";
 
 function Logo() {
   return (
-    <Link href="/dashboard" className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
-      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-pink-soft text-xl">🐷</span>
+    <Link
+      href="/dashboard"
+      className="flex items-center gap-2.5 text-xl font-extrabold tracking-tight"
+    >
+      <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-pink-soft text-xl">
+        🐰
+      </span>
       Monee
     </Link>
   );
@@ -44,9 +49,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     );
   }
 
-  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const primary = NAV_ITEMS.filter((item) => PRIMARY_MOBILE_HREFS.includes(item.href));
-  const secondary = NAV_ITEMS.filter((item) => !PRIMARY_MOBILE_HREFS.includes(item.href));
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
+  const primary = NAV_ITEMS.filter((item) =>
+    PRIMARY_MOBILE_HREFS.includes(item.href),
+  );
+  const secondary = NAV_ITEMS.filter(
+    (item) => !PRIMARY_MOBILE_HREFS.includes(item.href),
+  );
   const moreActive = secondary.some((item) => isActive(item.href));
 
   async function handleLogout() {
@@ -109,7 +119,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="lg:pl-64">
-        <div className="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-10">{children}</div>
+        <div className="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-10">
+          {children}
+        </div>
       </main>
 
       {/* Bottom nav (HP) */}
@@ -127,12 +139,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span
               className={cn(
                 "flex h-8 w-14 items-center justify-center rounded-full transition",
-                isActive(href) ? "bg-lavender-soft text-lavender-ink" : "text-muted",
+                isActive(href)
+                  ? "bg-lavender-soft text-lavender-ink"
+                  : "text-muted",
               )}
             >
               <Icon className="h-5 w-5" />
             </span>
-            <span className={isActive(href) ? "text-foreground" : "text-muted"}>{label.split(" ")[0]}</span>
+            <span className={isActive(href) ? "text-foreground" : "text-muted"}>
+              {label.split(" ")[0]}
+            </span>
           </Link>
         ))}
         <button
@@ -148,11 +164,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           >
             <Ellipsis className="h-5 w-5" />
           </span>
-          <span className={moreActive ? "text-foreground" : "text-muted"}>Lainnya</span>
+          <span className={moreActive ? "text-foreground" : "text-muted"}>
+            Lainnya
+          </span>
         </button>
       </nav>
 
-      <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="Menu lainnya" size="sm">
+      <Modal
+        open={moreOpen}
+        onClose={() => setMoreOpen(false)}
+        title="Menu lainnya"
+        size="sm"
+      >
         <div className="space-y-1">
           {secondary.map(({ href, label, icon: Icon }) => (
             <Link
@@ -160,7 +183,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               href={href}
               className={cn(
                 "flex items-center gap-3 rounded-2xl px-3.5 py-3 text-sm font-semibold transition",
-                isActive(href) ? "bg-lavender-soft text-lavender-ink" : "hover:bg-surface-2",
+                isActive(href)
+                  ? "bg-lavender-soft text-lavender-ink"
+                  : "hover:bg-surface-2",
               )}
             >
               <Icon className="h-5 w-5" />

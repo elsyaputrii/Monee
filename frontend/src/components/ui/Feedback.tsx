@@ -12,7 +12,7 @@ export function PageLoader({ label = "Memuat..." }: { label?: string }) {
 }
 
 export function EmptyState({
-  emoji = "🐷",
+  emoji = "🐰",
   title,
   description,
   action,
@@ -24,17 +24,28 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center px-4 py-14 text-center">
-      <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-pink-soft text-3xl" aria-hidden>
+      <div
+        className="mb-4 flex h-16 w-16 items-center justify-center rounded-3xl bg-pink-soft text-3xl"
+        aria-hidden
+      >
         {emoji}
       </div>
       <h3 className="text-base font-bold">{title}</h3>
-      {description && <p className="mt-1 max-w-xs text-sm text-muted">{description}</p>}
+      {description && (
+        <p className="mt-1 max-w-xs text-sm text-muted">{description}</p>
+      )}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
 
-export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function ErrorNotice({
+  message,
+  onRetry,
+}: {
+  message: string;
+  onRetry?: () => void;
+}) {
   return (
     <div className="flex flex-col items-center gap-3 rounded-3xl bg-red-soft px-4 py-10 text-center">
       <p className="text-sm font-medium text-red-ink">{message}</p>

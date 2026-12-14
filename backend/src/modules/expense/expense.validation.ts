@@ -12,6 +12,8 @@ export const expenseSchema = z.object({
 export const expenseListQuerySchema = z.object({
   month: monthSchema.optional(),
   category: z.enum(EXPENSE_CATEGORIES, { error: "Kategori pengeluaran tidak valid" }).optional(),
+  /** spending = pengeluaran biasa, saving = tabungan; kosong = semua */
+  group: z.enum(["spending", "saving"]).optional(),
 });
 
 export type ExpenseInput = z.infer<typeof expenseSchema>;

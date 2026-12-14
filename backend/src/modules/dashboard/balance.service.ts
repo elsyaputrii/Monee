@@ -4,6 +4,9 @@
  *   saldo akhir = saldo awal + pemasukan - pengeluaran
  *                 - pembayaran utang + penerimaan piutang
  *
+ * - "pengeluaran" sudah TERMASUK tabungan (tabungan mengurangi saldo).
+ *   Tabungan ditampilkan terpisah lewat field `saving` (bagian dari expense),
+ *   dan tidak ikut dihitung ke anggaran maupun rincian kategori.
  * - Saldo awal bulan = hasil bersih SEMUA transaksi sebelum bulan itu.
  *   Jadi saldo bulan lalu otomatis menjadi saldo awal bulan ini, dan tidak
  *   pernah dicatat sebagai pemasukan baru (tidak ada saldo ganda).
@@ -11,6 +14,7 @@
  */
 import type { RowDataPacket } from "mysql2";
 import { pool } from "../../config/database";
+import { SAVING_CATEGORY } from "../../utils/constants";
 import { percentOf, round2 } from "../../utils/date";
 
 export interface PeriodFlows {
@@ -21,6 +25,8 @@ export interface PeriodFlows {
 }
 
 export interface BalanceSummary extends PeriodFlows {
+  /** Bagian dari `expense` yang berupa tabungan. Pengeluaran biasa = expense - saving. */
+  saving: number;
   openingBalance: number;
   closingBalance: number;
 }
@@ -121,15 +127,31 @@ export async function getBalanceSummary(
   start: string,
   end: string,
 ): Promise<BalanceSummary> {
-  const [openingBalance, flows] = await Promise.all([
+  const [openingBalance, flows, saving] = await Promise.all([
     getOpeningBalance(userId, start),
     getFlows(userId, start, end),
+    getSavingTotal(userId, start, end),
   ]);
   return {
     openingBalance,
     ...flows,
+    saving,
     closingBalance: round2(openingBalance + netOf(flows)),
   };
+}
+
+interface SavingRow extends RowDataPacket {
+  total: number;
+}
+
+/** Total tabungan pada rentang [from, to). */
+export async function getSavingTotal(userId: number, from: string, to: string): Promise<number> {
+  const [rows] = await pool.query<SavingRow[]>(
+    `SELECT COALESCE(SUM(amount), 0) AS total FROM expenses
+      WHERE user_id = ? AND category = ? AND expense_date >= ? AND expense_date < ?`,
+    [userId, SAVING_CATEGORY, from, to],
+  );
+  return round2(Number(rows[0]?.total ?? 0));
 }
 
 interface GroupedRow extends RowDataPacket {
@@ -214,6 +236,7 @@ function toCategoryAmounts(rows: CategoryRow[]): CategoryAmount[] {
     .sort((a, b) => b.amount - a.amount);
 }
 
+/** Rincian pengeluaran per kategori. Tabungan TIDAK ikut (bukan bagian anggaran). */
 export async function getExpenseByCategory(
   userId: number,
   start: string,
@@ -221,9 +244,9 @@ export async function getExpenseByCategory(
 ): Promise<CategoryAmount[]> {
   const [rows] = await pool.query<CategoryRow[]>(
     `SELECT category, SUM(amount) AS total FROM expenses
-      WHERE user_id = ? AND expense_date >= ? AND expense_date < ?
+      WHERE user_id = ? AND category <> ? AND expense_date >= ? AND expense_date < ?
       GROUP BY category`,
-    [userId, start, end],
+    [userId, SAVING_CATEGORY, start, end],
   );
   return toCategoryAmounts(rows);
 }

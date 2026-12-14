@@ -1,6 +1,13 @@
 import type { DebtType, ExpenseCategory, IncomeSource } from "@/types";
 
-export type Tone = "pink" | "mint" | "lavender" | "peach" | "sky" | "lemon" | "red";
+export type Tone =
+  | "pink"
+  | "mint"
+  | "lavender"
+  | "peach"
+  | "sky"
+  | "lemon"
+  | "red";
 
 /** Kelas Tailwind untuk badge/ikon pastel (warna lembut sebagai aksen). */
 export const TONE_CLASS: Record<Tone, string> = {
@@ -42,7 +49,7 @@ export interface OptionMeta<V extends string> {
 }
 
 export const INCOME_SOURCES: OptionMeta<IncomeSource>[] = [
-  { value: "uang_jajan", label: "Uang Jajan", emoji: "🐷", tone: "pink" },
+  { value: "uang_jajan", label: "Uang Jajan", emoji: "🐰", tone: "pink" },
   { value: "gaji_magang", label: "Gaji Magang", emoji: "💼", tone: "sky" },
   { value: "pemberian", label: "Pemberian", emoji: "🎁", tone: "lavender" },
   { value: "beasiswa", label: "Beasiswa", emoji: "🎓", tone: "mint" },
@@ -62,10 +69,20 @@ export const EXPENSE_CATEGORIES: OptionMeta<ExpenseCategory>[] = [
 
 export const DEBT_TYPES: OptionMeta<DebtType>[] = [
   { value: "utang", label: "Utang saya", emoji: "🤝", tone: "peach" },
-  { value: "piutang", label: "Piutang (orang berutang ke saya)", emoji: "💌", tone: "mint" },
+  {
+    value: "piutang",
+    label: "Piutang (orang berutang ke saya)",
+    emoji: "💌",
+    tone: "mint",
+  },
 ];
 
-const FALLBACK: OptionMeta<string> = { value: "", label: "Lainnya", emoji: "✨", tone: "lemon" };
+const FALLBACK: OptionMeta<string> = {
+  value: "",
+  label: "Lainnya",
+  emoji: "✨",
+  tone: "lemon",
+};
 
 const ALL_META = new Map<string, OptionMeta<string>>([
   ...INCOME_SOURCES.map((item) => [`income:${item.value}`, item] as const),
@@ -79,4 +96,8 @@ export const getExpenseMeta = (value: string): OptionMeta<string> =>
   ALL_META.get(`expense:${value}`) ?? { ...FALLBACK, value, label: value };
 
 export const getDebtMeta = (value: string): OptionMeta<string> =>
-  DEBT_TYPES.find((item) => item.value === value) ?? { ...FALLBACK, value, label: value };
+  DEBT_TYPES.find((item) => item.value === value) ?? {
+    ...FALLBACK,
+    value,
+    label: value,
+  };
