@@ -67,3 +67,32 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 
   return (json.data ?? json) as T;
 }
+
+/**
+ * Unduh file (Excel/PDF) dari backend. Memakai cookie login yang sama dengan request biasa,
+ * lalu memicu dialog simpan di browser.
+ */
+export async function downloadFile(path: string, query: Record<string, QueryValue>, filename: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${BASE_URL}${path}${buildQuery(query)}`, { credentials: "include" });
+  } catch {
+    throw new ApiError("Tidak bisa terhubung ke server. Pastikan backend sudah berjalan.", 0);
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    const json = await response.json().catch(() => null);
+    throw new ApiError(json?.message ?? "Gagal mengunduh laporan", response.status, json?.errors);
+  }
+
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}

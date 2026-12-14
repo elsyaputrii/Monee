@@ -15,7 +15,8 @@ export type ExpenseCategory =
   | "hiburan"
   | "kesehatan"
   | "pendidikan"
-  | "lainnya";
+  | "lainnya"
+  | "tabungan";
 
 export interface Income {
   id: number;
@@ -110,7 +111,9 @@ export interface TransactionList {
 export interface BalanceSummary {
   openingBalance: number;
   income: number;
+  /** Total pengeluaran, SUDAH termasuk tabungan. Pengeluaran biasa = expense - saving. */
   expense: number;
+  saving: number;
   debtPaid: number;
   debtReceived: number;
   closingBalance: number;
