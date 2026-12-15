@@ -2,7 +2,8 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 import { pool } from "../../config/database";
 import { monthRange, percentOf, round2 } from "../../utils/date";
 import { notFound } from "../../utils/errors";
-import { getExpenseByCategory } from "../dashboard/balance.service";
+import { SAVING_CATEGORY } from "../../utils/constants";
+import { getExpenseByCategory, getSavingTotal } from "../dashboard/balance.service";
 import type { BudgetInput, CopyBudgetInput } from "./budget.validation";
 
 interface BudgetRow extends RowDataPacket {
@@ -21,7 +22,7 @@ const statusOf = (percent: number): BudgetStatus =>
 export async function getBudgetOverview(userId: number, month: string) {
   const { start, end } = monthRange(month);
 
-  const [rows, spentByCategory] = await Promise.all([
+  const [rows, spentByCategory, saving] = await Promise.all([
     pool
       .query<BudgetRow[]>(
         "SELECT id, category, budget_month, amount FROM budgets WHERE user_id = ? AND budget_month = ? ORDER BY category",
@@ -29,6 +30,7 @@ export async function getBudgetOverview(userId: number, month: string) {
       )
       .then(([result]) => result),
     getExpenseByCategory(userId, start, end),
+    getSavingTotal(userId, start, end),
   ]);
 
   const spentMap = new Map(spentByCategory.map((item) => [item.category, item.amount]));
@@ -49,13 +51,14 @@ export async function getBudgetOverview(userId: number, month: string) {
     };
   });
 
-  const budgetedCategories = new Set(items.map((item) => item.category));
-  const unbudgeted = spentByCategory
-    .filter((item) => !budgetedCategories.has(item.category))
-    .map((item) => ({ category: item.category, spent: item.amount }));
+  // Semua pengeluaran biasa sudah dihitung ke total anggaran.
+  // Satu-satunya yang berada di luar anggaran adalah tabungan.
+  const unbudgeted = saving > 0 ? [{ category: SAVING_CATEGORY as string, spent: saving }] : [];
 
   const totalBudget = round2(items.reduce((sum, item) => sum + item.amount, 0));
-  const totalSpent = round2(items.reduce((sum, item) => sum + item.spent, 0));
+  // Terpakai = SEMUA pengeluaran bulan itu (termasuk kategori yang belum dianggarkan).
+  // Tabungan tidak ikut karena sudah dikeluarkan di getExpenseByCategory.
+  const totalSpent = round2(spentByCategory.reduce((sum, item) => sum + item.amount, 0));
   const percent = percentOf(totalSpent, totalBudget);
 
   return {

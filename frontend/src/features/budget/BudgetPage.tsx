@@ -209,7 +209,7 @@ export function BudgetPage() {
 
           {data && data.unbudgeted.length > 0 && (
             <Card className="mt-4">
-              <CardTitle title="Pengeluaran tanpa anggaran" />
+              <CardTitle title="Di luar anggaran" />
               <ul className="space-y-2">
                 {data.unbudgeted.map((row) => {
                   const meta = getExpenseMeta(row.category);
