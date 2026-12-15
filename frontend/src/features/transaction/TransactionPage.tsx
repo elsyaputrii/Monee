@@ -10,7 +10,7 @@ import { Input, Select } from "@/components/ui/Input";
 import { MonthSwitcher } from "@/components/ui/MonthSwitcher";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Segmented } from "@/components/ui/Segmented";
-import { EXPENSE_FILTER_OPTIONS, getDebtMeta, getExpenseMeta, getIncomeMeta, INCOME_SOURCES } from "@/lib/constants";
+import { entryTitle, EXPENSE_FILTER_OPTIONS, getDebtMeta, getExpenseMeta, getIncomeMeta, INCOME_SOURCES } from "@/lib/constants";
 import { currentMonth, formatRupiah } from "@/lib/format";
 import { useApi, useDebounced } from "@/lib/hooks";
 import type { Transaction } from "@/types";
@@ -22,11 +22,11 @@ type Period = "month" | "all";
 function describe(tx: Transaction) {
   if (tx.type === "income") {
     const meta = getIncomeMeta(tx.category);
-    return { emoji: meta.emoji, tone: meta.tone, title: meta.label, subtitle: tx.description };
+    return { emoji: meta.emoji, tone: meta.tone, ...entryTitle(meta, tx.description) };
   }
   if (tx.type === "expense") {
     const meta = getExpenseMeta(tx.category);
-    return { emoji: meta.emoji, tone: meta.tone, title: meta.label, subtitle: tx.description };
+    return { emoji: meta.emoji, tone: meta.tone, ...entryTitle(meta, tx.description) };
   }
   // pembayaran utang / penerimaan piutang
   const meta = getDebtMeta(tx.category);

@@ -92,3 +92,19 @@ export const getExpenseMeta = (value: string): OptionMeta<string> =>
 
 export const getDebtMeta = (value: string): OptionMeta<string> =>
   DEBT_TYPES.find((item) => item.value === value) ?? { ...FALLBACK, value, label: value };
+
+/**
+ * Judul & subjudul baris transaksi.
+ * Untuk kategori/sumber "Lainnya", teks yang diketik pengguna (mis. "parkir") menjadi judulnya,
+ * dan "Lainnya" tampil sebagai subjudul. Kalau kosong, tampil seperti biasa.
+ */
+export function entryTitle(
+  meta: OptionMeta<string>,
+  note: string | null | undefined,
+): { title: string; subtitle: string | null } {
+  const text = note?.trim();
+  if (meta.value === "lainnya" && text) {
+    return { title: text.charAt(0).toUpperCase() + text.slice(1), subtitle: meta.label };
+  }
+  return { title: meta.label, subtitle: text || null };
+}

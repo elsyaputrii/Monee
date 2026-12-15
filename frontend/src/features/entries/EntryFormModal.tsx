@@ -57,6 +57,9 @@ export function EntryFormModal({ open, onClose, title, kindLabel, options, initi
     setLoading(false);
   }, [open, initial, options]);
 
+  // Kategori/sumber "Lainnya": muncul kolom singkat untuk menulis jenisnya (boleh dikosongkan)
+  const isOther = kind === "lainnya";
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setFormError("");
@@ -114,6 +117,18 @@ export function EntryFormModal({ open, onClose, title, kindLabel, options, initi
         </fieldset>
         )}
 
+        {isOther && (
+          <Field label="Lainnya untuk apa? (opsional)" error={errors.note}>
+            <Input
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={100}
+              placeholder="Contoh: parkir, fotokopi, donasi"
+              autoFocus
+            />
+          </Field>
+        )}
+
         <Field label="Nominal" error={errors.amount}>
           <MoneyInput value={amount} onChange={setAmount} invalid={!!errors.amount} autoFocus />
         </Field>
@@ -122,14 +137,16 @@ export function EntryFormModal({ open, onClose, title, kindLabel, options, initi
           <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} invalid={!!errors.date} />
         </Field>
 
-        <Field label="Keterangan (opsional)" error={errors.note}>
-          <Textarea
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            maxLength={255}
-            placeholder="Contoh: makan siang bareng teman"
-          />
-        </Field>
+        {!isOther && (
+          <Field label="Keterangan (opsional)" error={errors.note}>
+            <Textarea
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+              maxLength={255}
+              placeholder="Contoh: makan siang bareng teman"
+            />
+          </Field>
+        )}
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={onClose} disabled={loading}>

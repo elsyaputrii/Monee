@@ -11,7 +11,7 @@ import { Select } from "@/components/ui/Input";
 import { MonthSwitcher } from "@/components/ui/MonthSwitcher";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { useToast } from "@/components/ui/Toast";
-import type { OptionMeta } from "@/lib/constants";
+import { entryTitle, type OptionMeta } from "@/lib/constants";
 import { cn } from "@/lib/cn";
 import { useApi } from "@/lib/hooks";
 import { currentMonth, formatRupiah } from "@/lib/format";
@@ -181,13 +181,14 @@ export function EntryPage<T extends EntryItem>(props: EntryPageProps<T>) {
         <Card className="p-2 sm:p-3">
           {items.map((item) => {
             const meta = getMeta(getKind(item));
+            const { title: rowTitle, subtitle: rowSubtitle } = entryTitle(meta, item.note);
             return (
               <EntryRow
                 key={item.id}
                 emoji={meta.emoji}
                 tone={meta.tone}
-                title={meta.label}
-                subtitle={item.note}
+                title={rowTitle}
+                subtitle={rowSubtitle}
                 date={item.date}
                 amount={item.amount}
                 direction={direction}

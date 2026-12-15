@@ -14,7 +14,7 @@ import { MonthSwitcher } from "@/components/ui/MonthSwitcher";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { StatCard } from "@/components/ui/StatCard";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { getDebtMeta, getExpenseMeta, getIncomeMeta } from "@/lib/constants";
+import { entryTitle, getDebtMeta, getExpenseMeta, getIncomeMeta } from "@/lib/constants";
 import { currentMonth, firstName, formatMonth, formatRupiah, monthShortName } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { DashboardData, Transaction } from "@/types";
@@ -31,11 +31,11 @@ function greeting(): string {
 function describe(tx: Transaction) {
   if (tx.type === "income") {
     const meta = getIncomeMeta(tx.category);
-    return { emoji: meta.emoji, tone: meta.tone, title: meta.label, subtitle: tx.description };
+    return { emoji: meta.emoji, tone: meta.tone, ...entryTitle(meta, tx.description) };
   }
   if (tx.type === "expense") {
     const meta = getExpenseMeta(tx.category);
-    return { emoji: meta.emoji, tone: meta.tone, title: meta.label, subtitle: tx.description };
+    return { emoji: meta.emoji, tone: meta.tone, ...entryTitle(meta, tx.description) };
   }
   const meta = getDebtMeta(tx.category);
   return {
